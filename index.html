@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Gitar Çalışma Odası</title>
+<meta name="description" content="Elektro gitar öğrenenler için Türkçe nota ezberleme uygulaması. Gitar sapındaki nota yerlerini, porte üzerindeki notaları ve ikilik, dörtlük, birlik nota değerlerini sorularla çalıştırır. Renkli notalar, kısa bilgi sayfası, günlük hedef ve yanlış yapılan soruları daha sık tekrar eden bir sistem içerir.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest?v=3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<link rel="icon" type="image/png" href="icon-192.png?v=3">
+<meta name="theme-color" content="#b693ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gitar">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#1b2a41;--mut:#5b6b82;--line:#d9e1ee;--brand:#8954db;--ok:#1f9d55;--bad:#d64045;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1626;--card:#18223a;--ink:#e9eefb;--mut:#9fb0cc;--line:#2a3858;--brand:#7d8bff;--ok:#3ecf80;--bad:#ff6b70;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1626;--card:#18223a;--ink:#e9eefb;--mut:#9fb0cc;--line:#2a3858;--brand:#7d8bff;--ok:#3ecf80;--bad:#ff6b70;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 Nunito,system-ui,sans-serif;padding-bottom:84px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font:700 20px Fraunces,Georgia,serif;margin:0}
+#goal{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--mut)}
+#goal i{width:70px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+#goal b{display:block;height:100%;background:var(--ok);transition:width .3s}
+main{max-width:560px;margin:0 auto;padding:14px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card svg{display:block;width:100%;height:auto;color:var(--ink)}
+h2{font:700 22px Fraunces,Georgia,serif;margin:18px 0 6px}
+h3{font-size:16px;margin:0 0 4px}
+p{margin:6px 0}
+.mut{color:var(--mut);font-size:14px}
+.q{text-align:center;font-weight:800;font-size:18px;margin:4px 0 0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px}
+.opt{font:800 18px Nunito,sans-serif;padding:12px 4px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;min-height:62px}
+.opt small{font-size:12px;font-weight:700;opacity:.85}
+.opt.ok{outline:4px solid var(--ok)}.opt.bad{opacity:.35;outline:4px solid var(--bad)}
+.opt:focus-visible,nav button:focus-visible,.next:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.fb{min-height:60px;margin-top:12px;font-weight:700}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.next,.play{font:800 16px Nunito,sans-serif;background:var(--brand);color:#fff;border:0;border-radius:12px;padding:10px 18px;margin-top:8px;cursor:pointer}
+.play{background:var(--card);color:var(--brand);border:2px solid var(--brand);display:block;margin:6px auto 0}
+.ctl{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-bottom:10px;font-weight:700}
+.ctl select{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:2px 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border-radius:10px;padding:4px 10px;font-weight:800;font-size:14px;color:#fff}
+.chip.y{color:#222}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:4px 0 12px}.bar b{display:block;height:100%;background:var(--brand)}.lock{opacity:.6}
+.sec{margin:34px 0 0;scroll-margin-top:70px}.sec>h2{margin:0 0 4px}.lead{color:var(--mut);margin:0 0 14px}
+.tiles7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.tile{border-radius:12px;padding:9px 0;text-align:center;color:#fff;font-weight:800;font-size:14px}.tile small{display:block;font-size:11px;opacity:.9}.tile.y{color:#222}.fn{font-size:11px;color:var(--mut);text-align:center;font-weight:800;margin-bottom:3px}
+.tip{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.tip:first-child{border-top:0;padding-top:0}.tip i{font-style:normal;font-size:24px}
+.note{border-left:5px solid var(--brand);background:color-mix(in srgb,var(--brand) 9%,var(--card));border-radius:12px;padding:10px 14px;margin:14px 0 0}
+.val{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.val:first-child{border-top:0;padding-top:0}.val svg{width:64px}
+.beats{display:flex;gap:4px;margin-top:6px}.beats b{width:26px;height:10px;border-radius:5px;background:var(--line)}.beats b.f{background:var(--brand)}.beats b.h{background:linear-gradient(90deg,var(--brand) 50%,var(--line) 50%)}
+.jump{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px}.jump button{flex:none;font:800 14px Nunito,sans-serif;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 14px;cursor:pointer}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two div{border-radius:14px;padding:12px;border:2px solid var(--line);text-align:center}.two b{font-size:30px;display:block;line-height:1.1}
+.sub{font-weight:800;margin:16px 0 6px}
+.row{display:flex;gap:12px;align-items:center;margin:6px 0}
+.row svg{width:70px;flex:none}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:6}
+nav button{flex:1;background:none;border:0;border-radius:12px;padding:6px 2px;font:800 12px Nunito,sans-serif;color:var(--mut);cursor:pointer}
+nav button span{display:block;font-size:20px}
+nav button.on{color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,transparent)}
+:root,:root:not([data-theme="light"]){--bg:#110e18;--card:#1e192a;--ink:#faf7ff;--mut:#bcb4cf;--line:#393049;--brand:#c2a0ff;--ok:#59e4b1;--bad:#ff8998;color-scheme:dark}
+h1,h2{font-family:system-ui,sans-serif;letter-spacing:-.04em}h1{display:flex;align-items:center;gap:7px;font-size:15px;line-height:1.12}
+header{padding:9px 12px}#goal i{width:36px}.next{background:#7740c9}nav button{font-size:11px}
+.ic,.card .ic{display:block;width:22px;height:22px;color:var(--brand);margin:0 auto 4px}nav button:not(.on) .ic{color:inherit}
+.tabs,.pads,.week{display:flex;gap:5px;align-items:center;margin:0 0 14px}
+.tabs button,.pads button,.retry,select{border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 13px system-ui;border-radius:12px;padding:11px 3px;flex:1;cursor:pointer}
+.tabs button.on,.pads .on{background:#492b71;border-color:#ae7ef7}
+.retry{color:var(--brand);padding:10px;margin:3px 0}
+.center{text-align:center}.hero{font-size:42px;line-height:1.2;letter-spacing:-.05em;color:var(--brand);font-weight:800;margin:12px 0}
+.pads{flex-wrap:wrap;margin:12px 0}.pads button{min-width:21%;font-size:16px}
+input{accent-color:#aa75ff}input[type=range]{width:100%}
+.week>div{flex:1;text-align:center;font-size:12px;color:var(--mut)}.week i{display:flex;flex-direction:column;justify-content:end;height:88px;background:var(--line);border-radius:7px;overflow:hidden;margin:5px auto;width:75%}.week b{background:var(--ok)}.week em{background:var(--bad)}
+.pulse{display:flex;gap:9px;justify-content:center;margin:18px 0}.pulse b{width:30px;height:30px;border-radius:50%;background:var(--line)}.pulse .lit{background:var(--brand);box-shadow:0 0 16px #9c59ff77}.pulse b:first-child.lit{background:var(--ok)}
+.chord{max-width:270px;margin:auto}.card .chord text{font-family:system-ui}
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}button{touch-action:manipulation}
+@media(max-width:365px){#goal i{display:none}main{padding:12px 9px}.tabs button{font-size:12px}#goal{font-size:11px}}
+</style>
+</head>
+<body>
+<header><h1><img src="icon-192.png?v=3" width="39" height="39" alt="">Gitar <br>Çalışma Odası</h1><div id="goal"></div></header>
+<main id="v"></main>
+<nav></nav>
+<script>
+const paths={
+learn:'M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21',
+fret:'M3 5H21V19H3ZM3 12H21M8 5V19M16 5V19M11.7 9h.6',
+staff:'M9 17V5L21 3V15M9 9L21 7M9 17a3.5 3 0 1 1-7 0a3.5 3 0 1 1 7 0M21 15a3.5 3 0 1 1-7 0a3.5 3 0 1 1 7 0',
+rhy:'M3 12H6L9 4L14 20L17 9L19 12H22',
+mic:'M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 11a7 7 0 0 0 14 0M12 18v4M9 22h6',
+prog:'M4 20V13M12 20V4M20 20V9',
+clock:'M12 3a9 9 0 1 0 .01 0M12 7v5l4 2',
+repeat:'M3 11V9Q3 6 6 6H21L17 2M21 13V15Q21 18 18 18H3L7 22',
+palette:'M12 3a9 9 0 1 0 0 18c4 0-2-6 4-6C25 15 22 3 12 3M7 11h.5M11 7h.5M16 9h.5'}
+const ico=k=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`
+document.querySelector("nav").innerHTML=Object.keys(paths).slice(0,6).map((k,i)=>`<button data-t="${k}">${ico(k)}${["Öğren","Perde","Porte","Ritim","Stüdyo","Gelişim"][i]}</button>`).join("")
+const N=[["Do","C","#e5484d"],["Re","D","#f08c00"],["Mi","E","#e9c200"],["Fa","F","#2f9e44"],["Sol","G","#0fa3a3"],["La","A","#3b82f6"],["Si","B","#8b5cf6"]];
+const PC={0:0,2:1,4:2,5:3,7:4,9:5,11:6},PCS=[0,2,4,5,7,9,11],OPEN=[40,45,50,55,59,64];
+const GOAL=15,V=document.getElementById("v");
+let S={w:{},day:{d:"",n:0},streak:0,last:"",color:true,fr:7,st:{},acc:false,e8:false,n:{},msg:"",all:false},tab="learn",tm=0,lastKey="",locked=false;
+try{Object.assign(S,JSON.parse(localStorage.getItem("gitar")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("gitar",JSON.stringify(S))}catch(e){}};
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10),today=()=>iso(new Date());
+const chip=i=>`<span class="chip${i==2?" y":""}" style="background:${N[i][2]}">${N[i][0]}</span>`;
+function updGoal(){const n=S.day.d==today()?S.day.n:0;document.getElementById("goal").innerHTML=`<span>Bugün ${n}/${GOAL}</span><i><b style="width:${Math.min(100,n/GOAL*100)}%"></b></i><span>◇ ${S.streak||0}</span>`}
+function pick(mode,keys){if(review?.mode===mode)return review.key;let key,tries=0;do{const ws=keys.map(k=>S.w[mode+k]??1);let r=Math.random()*ws.reduce((a,b)=>a+b,0);key=keys[keys.length-1];for(let i=0;i<keys.length;i++){r-=ws[i];if(r<=0){key=keys[i];break}}}while(key===lastKey&&keys.length>1&&++tries<8);lastKey=key;return key}
+const cnt=m=>(S.st[m]||[0,0])[0];
+function unl(u){return S.all||(u=="acc"?cnt("f")+cnt("s")>=40:cnt("ra")+cnt("rb")>=20)}
+const left=u=>Math.max(0,u=="acc"?40-cnt("f")-cnt("s"):20-cnt("ra")-cnt("rb"));
+const tg=(u,t)=>unl(u)?`<label><input type="checkbox" ${S[u]?"checked":""} onchange="S.${u}=this.checked;save();go(tab)"> ${t}</label>`:`<label class="lock">Kilitli · ${t} (${left(u)} doğru sonra)</label>`;
+const bn=()=>{const m=S.msg;S.msg="";return m?`<div class="card">${m}</div>`:""};
+function grade(mode,key,ok){const day=(S.history??={})[today()]??=(S.day.d===today()?[S.day.n,S.day.n]:[0,0]);day[1]++;if(ok)day[0]++;
+ const k=mode+key,w=S.w[k]??1;S.w[k]=ok?Math.max(.25,w*.6):Math.min(6,w*2+1);
+ const a=S.st[mode]=S.st[mode]||[0,0];a[1]++;if(ok)a[0]++;
+ for(const u of ["acc","e8"])if(!S.n[u]&&unl(u)){S.n[u]=1;S[u]=true;S.msg=u=="acc"?" Yeni seviye: diyez ♯ ve bemol ♭ açıldı! Sapta ve portede artık aradaki notalar da gelecek. İstersen kapatabilirsin.":" Yeni seviye: sekizlik notalar açıldı! İki sekizlik birlikte 1 vuruş eder."}
+ if(ok){const t=today();if(S.day.d!=t)S.day={d:t,n:0};S.day.n++;if(S.last!=t){const y=new Date();y.setDate(y.getDate()-1);S.streak=S.last==iso(y)?(S.streak||0)+1:1;S.last=t}}
+ save();updGoal()}
+const ctl=f=>`<div class="ctl"><label><input type="checkbox" ${S.color?"checked":""} onchange="S.color=this.checked;save();go(tab)"> Renk ipucu</label>${f?`<label>Perde <select onchange="S.fr=+this.value;save();go(tab)">${[4,7,12].map(v=>`<option value="${v}" ${S.fr==v?"selected":""}>0–${v}</option>`).join("")}</select></label>`:""}<label><input type="checkbox" ${S.snd!==false?"checked":""} onchange="S.snd=this.checked;save()"> Ses</label>${tab=="rhy"?tg("e8","Sekizlikler"):tg("acc","♯ ♭ notalar")}${tab=="staff"?`<label><input type="checkbox" ${S.hi!==false?"checked":""} onchange="S.hi=this.checked;save();go(tab)"> Üst notalar</label>`:""}</div>`+bn();
+const NM=pc=>PC[pc]!==undefined?N[PC[pc]][0]:N[PC[pc-1]][0]+"♯",NL=pc=>PC[pc]!==undefined?`${N[PC[pc]][0]} (${N[PC[pc]][1]})`:`${N[PC[pc-1]][0]}♯ / ${N[PC[pc+1]][0]}♭`,ci=pc=>S.acc?pc:PC[pc];
+const noteOpts=()=>S.acc?[...Array(12).keys()].map(pc=>PC[pc]!==undefined?{label:N[PC[pc]][0],sub:N[PC[pc]][1],color:N[PC[pc]][2],dark:pc==4}:{label:NM(pc),sub:N[PC[pc+1]][0]+"♭",color:"#5b6b82"}):N.map((n,i)=>({label:n[0],sub:n[1],color:n[2],dark:i==2}));
+function ask(o){
+ locked=false;
+ V.innerHTML=(review?'<button class="play" onclick="go(\'prog\')">← Yanlışlara dön</button>':ctl(o.fr))+`<div class="card"><div id="vis">${o.vis}</div><p class="q">${o.q}</p>${o.m!=null?`<button class="play" onclick="pluck(${o.m})">▷ Notayı dinle</button>`:""}${o.extra||""}</div><div class="opts">${o.opts.map((p,i)=>`<button class="opt" data-i="${i}" style="${S.color&&p.color?`background:${p.color};color:${p.dark?"#222":"#fff"};border-color:transparent`:""}">${p.label}<small>${p.sub||""}</small></button>`).join("")}</div><div id="fb" class="fb"></div>`;
+ const bs=[...V.querySelectorAll(".opt")];
+ bs.forEach(b=>b.onclick=()=>{if(locked)return;locked=true;const i=+b.dataset.i,ok=i==o.correct||(o.mode=="rb"&&[2,3].includes(o.correct)&&[2,3].includes(i));
+  b.classList.add(ok?"ok":"bad");bs[o.correct].classList.add("ok");if(o.mode=="rb"&&o.correct>=2&&bs[3]){bs[2].classList.add("ok");bs[3].classList.add("ok")}
+  if(o.reveal)document.getElementById("vis").innerHTML=o.mode=="rb"&&ok&&i!==o.correct?o.alternate:o.reveal;
+  if(o.m!=null)pluck(o.m);
+  grade(o.mode,o.key,ok);
+  const fb=document.getElementById("fb");fb.className="fb "+(ok?"ok":"bad");
+  fb.innerHTML=(ok?"Doğru! ":"Cevap: "+o.ans+". ")+o.info+(ok?"":`<br><button class="next">Sonraki</button>`);
+  if(ok)tm=setTimeout(()=>go(review?"prog":tab),1500);else fb.querySelector(".next").onclick=()=>go(review?"prog":tab)})}
+/* Gitar sapı */
+function fretSVG(si,f,rv){
+ const fw=300/S.fr,x=f==0?26:40+fw*(f-.5),y=20+(5-si)*22;let s=`<svg viewBox="0 0 350 160" role="img" aria-label="Gitar sapı">`;
+ for(let k=1;k<=S.fr;k++){s+=`<line x1="${40+fw*k}" y1="20" x2="${40+fw*k}" y2="130" stroke="currentColor" stroke-opacity=".35" stroke-width="2"/><text x="${40+fw*(k-.5)}" y="150" font-size="10" text-anchor="middle" fill="currentColor" opacity=".6">${k}</text>`;
+  if([3,5,7,9,12].includes(k))s+=`<circle cx="${40+fw*(k-.5)}" cy="75" r="5" fill="currentColor" opacity=".15"/>`}
+ for(let i=0;i<6;i++){const yy=20+(5-i)*22;s+=`<line x1="40" y1="${yy}" x2="345" y2="${yy}" stroke="currentColor" stroke-opacity=".7" stroke-width="${2.4-i*.3}"/><text x="8" y="${yy+4}" font-size="11" fill="currentColor" opacity=".6">${6-i}</text>`}
+ s+=`<rect x="37" y="18" width="5" height="114" fill="currentColor"/>`;
+ const c=rv!=null?(PC[rv]!==undefined?N[PC[rv]][2]:"#5b6b82"):"#8954db";
+ s+=`<circle cx="${x}" cy="${y}" r="10" fill="${c}"/><text x="${x}" y="${y+4}" font-size="${rv!=null?9:12}" font-weight="800" text-anchor="middle" fill="${rv==4?"#222":"#fff"}">${rv!=null?NM(rv):"?"}</text></svg>`;return s}
+function qFret(){
+ const keys=[];for(let si=0;si<6;si++)for(let f=0;f<=S.fr;f++)if(S.acc||PC[(OPEN[si]+f)%12]!==undefined)keys.push(si+"-"+f);
+ const key=pick("f",keys),[si,f]=key.split("-").map(Number),n=(OPEN[si]+f)%12;
+ ask({mode:"f",key,m:OPEN[si]+f,fr:true,vis:fretSVG(si,f),reveal:fretSVG(si,f,n),q:"İşaretli yer hangi nota?",opts:noteOpts(),correct:ci(n),ans:NL(n),info:`${6-si}. tel, ${f}. perde.`})}
+/* Porte */
+function staffSVG(step,ac){
+ const Y=s=>88-(s-30)*5;let s=`<svg viewBox="0 0 260 150" role="img" aria-label="Porte üzerinde bir nota" style="max-width:340px;margin:auto">`;
+ for(let k=30;k<=38;k+=2)s+=`<line x1="8" y1="${Y(k)}" x2="252" y2="${Y(k)}" stroke="currentColor" stroke-opacity=".55" stroke-width="1"/>`;
+ s+=`<line x1="252" y1="${Y(38)}" x2="252" y2="${Y(30)}" stroke="currentColor" stroke-width="1.6"/><path transform="translate(34 ${Y(32)-2})" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M-6 26C-6 33 5 33 5 25C5 15 1 0 -1 -14C-3 -28 -2 -40 5 -43C11 -45 13 -36 9 -28C5 -20 -13 -14 -13 -2C-13 8 -4 12 4 10C11 8 12 -1 6 -5C1 -8 -6 -5 -5 1C-4 5 0 5 1 2"/>`;
+ for(let k=40;k<=44;k+=2)if(step>=k)s+=`<line x1="136" y1="${Y(k)}" x2="164" y2="${Y(k)}" stroke="currentColor" stroke-opacity=".55" stroke-width="1"/>`;
+ for(let k=28;k>=24;k-=2)if(step<=k)s+=`<line x1="136" y1="${Y(k)}" x2="164" y2="${Y(k)}" stroke="currentColor" stroke-opacity=".55" stroke-width="1"/>`;
+ const x=150,y=Y(step),up=step<34;
+ if(ac)s+=`<text x="${x-27}" y="${y+7}" font-size="22" font-weight="700" fill="currentColor">${ac>0?"♯":"♭"}</text>`;
+ return s+`<ellipse cx="${x}" cy="${y}" rx="7" ry="5" transform="rotate(-20 ${x} ${y})" fill="currentColor"/><line x1="${up?x+6.4:x-6.4}" y1="${y}" x2="${up?x+6.4:x-6.4}" y2="${up?y-34:y+34}" stroke="currentColor" stroke-width="1.8"/></svg>`}
+function fretMap(){
+ const fw=48,x0=40;let s=`<svg viewBox="0 0 640 190" role="img" aria-label="Gitar sapında doğal notalar" style="width:640px;max-width:none;height:auto">`;
+ for(let k=1;k<=12;k++){const cx=x0+fw*(k-.5);s+=`<line x1="${x0+fw*k}" y1="24" x2="${x0+fw*k}" y2="154" stroke="currentColor" stroke-opacity=".3" stroke-width="1.5"/><text x="${cx}" y="176" font-size="11" text-anchor="middle" fill="currentColor" opacity=".6">${k}</text>`;
+  if([3,5,7,9].includes(k))s+=`<circle cx="${cx}" cy="89" r="5" fill="currentColor" opacity=".12"/>`;
+  if(k==12)s+=`<circle cx="${cx}" cy="63" r="5" fill="currentColor" opacity=".12"/><circle cx="${cx}" cy="115" r="5" fill="currentColor" opacity=".12"/>`}
+ for(let i=0;i<6;i++){const yy=24+(5-i)*26;s+=`<line x1="${x0}" y1="${yy}" x2="632" y2="${yy}" stroke="currentColor" stroke-opacity=".7" stroke-width="${2.2-i*.28}"/><text x="3" y="${yy+4}" font-size="10" fill="currentColor" opacity=".6">${6-i}</text>`}
+ s+=`<rect x="37" y="22" width="5" height="134" fill="currentColor"/>`;
+ for(let i=0;i<6;i++)for(let f=0;f<=12;f++){const pc=(OPEN[i]+f)%12,n=PC[pc];if(n===undefined)continue;const cx=f?x0+fw*(f-.5):24,cy=24+(5-i)*26;
+  s+=`<g onclick="pluck(${OPEN[i]+f})" style="cursor:pointer"><circle cx="${cx}" cy="${cy}" r="11" fill="${N[n][2]}"/><text x="${cx}" y="${cy+3.6}" font-size="10.5" font-weight="800" text-anchor="middle" fill="${n==2?"#222":"#fff"}">${N[n][0]}</text></g>`}
+ return s+"</svg>"}
+function qStaff(){
+ const keys=[];for(let k=23;k<=(S.hi===false?37:44);k++){keys.push(k+"n");if(S.acc){if(![2,6].includes(k%7))keys.push(k+"u");if(![0,3].includes(k%7))keys.push(k+"d")}}
+ const key=pick("s",keys),step=parseInt(key),ac=key.endsWith("u")?1:key.endsWith("d")?-1:0,l=step%7,oct=Math.floor(step/7),m=12*(oct+1)+PCS[l]-12+ac,pc=(m%12+12)%12;
+ let best=null;for(let si=0;si<6;si++){const f=m-OPEN[si];if(f>=0&&f<=12&&(!best||f<best[1]))best=[si,f]}
+ ask({mode:"s",key,m,vis:staffSVG(step,ac),q:"Bu nota hangisi?",opts:noteOpts(),correct:ci(pc),ans:NL(pc),info:best?`Gitarda: ${6-best[0]}. tel, ${best[1]}. perde.`:"",
+  extra:`<p class="mut" style="text-align:center">Çizgiler: Mi Sol Si Re Fa · Boşluklar: Fa La Do Mi</p>`})}
+/* Ritim */
+const gl=(k,x,y)=>k=="e"?gl0("q",x,y)+`<path d="M${x+8} ${y-36}q12 8 8 22" fill="none" stroke="currentColor" stroke-width="2.5"/>`:k=="p"?gl0("q",x,y)+gl0("q",x+24,y)+`<line x1="${x+8}" y1="${y-35}" x2="${x+32}" y2="${y-35}" stroke="currentColor" stroke-width="6"/>`:gl0(k,x,y);
+const gl0=(k,x,y)=>`<ellipse cx="${x}" cy="${y}" rx="8" ry="5.8" transform="rotate(-20 ${x} ${y})" fill="${k=="q"?"currentColor":"none"}" stroke="currentColor" stroke-width="2"/>${k!="w"?`<line x1="${x+8}" y1="${y-1}" x2="${x+8}" y2="${y-36}" stroke="currentColor" stroke-width="2"/>`:""}`;
+const KIND={4:"w",2:"h",1:"q",.5:"e"},NAME={4:"Birlik",2:"İkilik",1:"Dörtlük",.5:"Sekizlik"},dur=v=>v==.5?1:v;
+function measureSVG(seq,hid){
+ const U=57,X0=50;let s=`<svg viewBox="0 0 300 120" style="max-width:360px;margin:auto" role="img" aria-label="4/4’lük bir ölçü"><line x1="16" y1="70" x2="286" y2="70" stroke="currentColor" stroke-opacity=".5"/><line x1="16" y1="50" x2="16" y2="90" stroke="currentColor" stroke-width="2"/><line x1="284" y1="50" x2="284" y2="90" stroke="currentColor" stroke-width="2"/><text x="32" y="64" font-size="15" font-weight="800" text-anchor="middle" fill="currentColor">4</text><text x="32" y="82" font-size="15" font-weight="800" text-anchor="middle" fill="currentColor">4</text>`;
+ let b=0;seq.forEach((v0,i)=>{const v=dur(v0),x=X0+b*U+12;
+  if(i==hid)s+=`<rect x="${X0+b*U}" y="38" width="${v*U-8}" height="44" rx="8" fill="none" stroke="#8954db" stroke-width="2" stroke-dasharray="5 4"/><text x="${X0+b*U+(v*U-8)/2}" y="67" font-size="20" font-weight="800" text-anchor="middle" fill="#b693ff">?</text>`;
+  else s+=gl(v0==.5?"p":KIND[v0],x,70);b+=v});
+ for(let k=0;k<4;k++)s+=`<text x="${X0+k*U+12}" y="108" font-size="12" text-anchor="middle" fill="currentColor" opacity=".55">${k+1}</text>`;
+ return s+"</svg>"}
+function tone(t,d){const o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.value=330;g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}
+function click(t,fq){const o=AC.createOscillator(),g=AC.createGain();o.type="square";o.frequency.value=fq;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+.04);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.05)}
+let AC;const PB={};
+function pluck(m){if(m==null||S.snd===false)return;AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=="suspended")AC.resume();
+ let b=PB[m];if(!b){const f=440*2**((m-69)/12),sr=AC.sampleRate,n=Math.floor(sr*2),L=Math.max(2,Math.round(sr/f));b=AC.createBuffer(1,n,sr);const d=b.getChannelData(0);
+  for(let i=0;i<L;i++)d[i]=Math.random()*2-1;for(let i=L;i<n;i++)d[i]=(d[i-L]+d[i-L+1])*.497;PB[m]=b}
+ const s=AC.createBufferSource(),g=AC.createGain(),lp=AC.createBiquadFilter();s.buffer=b;lp.type="lowpass";lp.frequency.value=3200;g.gain.value=.6;s.connect(lp).connect(g).connect(AC.destination);s.start()}
+function playSeq(seq,hid){AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=="suspended")AC.resume();const b=60/(S.bpm||80);let t=AC.currentTime+.1;
+ for(let i=0;i<4;i++)click(t+i*b,i?800:1200);
+ seq.forEach((v,i)=>{if(i!=hid){if(v==.5){tone(t,b*.45);tone(t+b/2,b*.45)}else tone(t,v*b*.95)}t+=dur(v)*b})}
+function qRhy(){
+ if(review?review.mode=="ra":Math.random()<.4){
+  const key=pick("ra",S.e8?["4","2","1","0.5"]:["4","2","1"]),v=+key;
+  return ask({mode:"ra",key,vis:`<svg viewBox="0 0 300 100" style="max-width:300px;margin:auto"><line x1="20" y1="60" x2="280" y2="60" stroke="currentColor" stroke-opacity=".5"/>${gl(KIND[v],150,60)}</svg>`,q:"Bu notanın adı ne?",
+   opts:[{label:"Birlik",sub:"4 vuruş"},{label:"İkilik",sub:"2 vuruş"},{label:"Dörtlük",sub:"1 vuruş"},...(S.e8?[{label:"Sekizlik",sub:"½ vuruş"}]:[])],correct:[4,2,1,.5].indexOf(v),ans:NAME[v],info:`${v==.5?"Yarım":v} vuruş sürer.`})}
+ let seq=[],left=4;while(left>0){const c=(S.e8?[4,2,1,.5,.5]:[4,2,1]).filter(x=>dur(x)<=left&&!(x==4&&seq.length==0&&Math.random()<.7));const v=c[Math.floor(Math.random()*c.length)];seq.push(v);left-=dur(v)}
+ if(review)seq=review.key.split("h")[0].split("-").map(Number);
+ const hid=review?+review.key.split("h")[1]:Math.floor(Math.random()*seq.length),v=seq[hid],key=seq.join("-")+"h"+hid;
+ pick("rb",[key]);
+ ask({mode:"rb",key,vis:measureSVG(seq,hid),reveal:measureSVG(seq),alternate:measureSVG(seq.map((x,j)=>j==hid?(x==1?.5:1):x)),q:"Boşluğu hangi seçenek doldurabilir?",
+  extra:`<button class="play" onclick="playSeq(${JSON.stringify(seq)},${hid})">▶ Ölçüyü dinle</button>`,
+  opts:[{label:"Birlik",sub:"4 vuruş"},{label:"İkilik",sub:"2 vuruş"},{label:"Dörtlük",sub:"1 vuruş"},...(S.e8?[{label:"2 sekizlik",sub:"1 vuruş"}]:[])],correct:[4,2,1,.5].indexOf(v),ans:v==.5?"İki sekizlik":NAME[v],info:`${S.e8&&dur(v)==1?"Bir dörtlük de iki sekizlik de 1 vuruş eder.":"Boşluk "+dur(v)+" vuruş."}`})}
+/* Öğren */
+function learn(){
+ const T=(i,cap,m)=>`<div><div class="fn">${cap}</div><div class="tile${i==2?" y":""}" onclick="pluck(${m})" style="cursor:pointer;background:${N[i][2]}">${N[i][0]}<small>${N[i][1]}</small></div></div>`;
+ const strip=(fr,ix,ms=[])=>`<div class="tiles7" style="grid-template-columns:repeat(${fr.length},1fr)">${fr.map((f,k)=>T(ix[k],f,ms[k])).join("")}</div>`;
+ const bt=n=>`<div class="beats">${[0,1,2,3].map(k=>`<b class="${k<n?"f":k<n+.5?"h":""}"></b>`).join("")}</div>`;
+ const val=(g,t,d,n)=>`<div class="val"><svg viewBox="0 0 64 50">${g}</svg><div><h3>${t}</h3><span class="mut">${d}</span>${bt(n)}</div></div>`;
+ const J=[["s0"," Nasıl"],["s1"," Notalar"],["s2"," Teller"],["s2b"," Harita"],["s3","♯ ♭"],["s4"," Porte"],["s5"," Nota değerleri"]];
+ V.innerHTML=`
+<div class="jump">${J.map(([id,t])=>`<button onclick="document.getElementById('${id}').scrollIntoView({behavior:'smooth'})">${t}</button>`).join("")}</div>
+<section class="sec" id="s0" style="margin-top:14px"><h2>Nasıl çalışmalı?</h2><p class="lead">Kısa ve sık çalış, ezber kalıcı olur.</p>
+<div class="card"><div class="tip"><i>${ico("clock")}</i><div><h3>Günde 10 dakika</h3><span class="mut">Haftada bir uzun çalışmaktan daha etkili.</span></div></div>
+<div class="tip"><i>${ico("mic")}</i><div><h3>Önce içinden söyle</h3><span class="mut">Notayı tahmin et, sonra butona bas.</span></div></div>
+<div class="tip"><i>${ico("repeat")}</i><div><h3>Yanlışlar geri gelir</h3><span class="mut">Bildiğin sorular seyrekleşir, bilmediklerin sık çıkar.</span></div></div>
+<div class="tip"><i>${ico("palette")}</i><div><h3>Renkle başla</h3><span class="mut">Alışınca “Renk ipucu”nu kapat, zor modda dene.</span></div></div></div></section>
+<section class="sec" id="s1"><h2>Yedi nota</h2><p class="lead">Her notanın bir rengi var. Dokunup sesini dinle.</p>
+<div class="card">${strip(["C","D","E","F","G","A","B"],[0,1,2,3,4,5,6],[60,62,64,65,67,69,71])}<div class="note">Kursta <b>Do Re Mi</b>, gitar kitaplarında genelde <b>C D E</b> görebilirsin. İkisi aynı şeydir.</div></div></section>
+<section class="sec" id="s2"><h2>Gitarın telleri</h2><p class="lead">Kalından inceye, 6. telden 1. tele.</p>
+<div class="card">${strip(["6. tel","5. tel","4. tel","3. tel","2. tel","1. tel"],[2,5,1,4,6,2],OPEN)}
+<p class="sub">6. telde perdeler</p>${strip([0,1,3,5,7,8,10,12],[2,3,4,5,6,0,1,2],[0,1,3,5,7,8,10,12].map(f=>40+f))}
+<p class="sub">5. telde perdeler</p>${strip([0,2,3,5,7,8,10,12],[5,6,0,1,2,3,4,5],[0,2,3,5,7,8,10,12].map(f=>45+f))}
+<div class="note"><b>Altın kural:</b> Mi–Fa ve Si–Do arası 1 perde, diğer notalar arası 2 perde.</div></div></section>
+<section class="sec" id="s2b"><h2>Sapta nota haritası</h2><p class="lead">Notaya dokunup sesini dinle, sağa kaydırabilirsin.</p><div class="card" style="overflow-x:auto;padding:10px">${fretMap()}</div></section>
+<section class="sec" id="s3"><h2>Diyez ve bemol</h2><p class="lead">Notaların arasındaki ara sesler.</p>
+<div class="card"><div class="two"><div><b>♯</b>Diyez<br><span class="mut">1 perde yukarı</span></div><div><b>♭</b>Bemol<br><span class="mut">1 perde aşağı</span></div></div>
+<div class="note">Aynı perde iki isimle anılır: <b>Do♯ = Re♭</b>. Örnek: 6. tel 2. perde = Fa♯.</div></div></section>
+<section class="sec" id="s4"><h2>Porteyi okumak</h2><p class="lead">Beş çizgi, dört boşluk, sol anahtarı.</p>
+<div class="card">${staffSVG(32)}
+<p class="sub">Çizgiler (alttan üste)</p><div class="chips">${[2,4,6,1,3].map(chip).join("")}</div>
+<p class="sub">Boşluklar (alttan üste)</p><div class="chips">${[3,5,0,2].map(chip).join("")}</div>
+<div class="note">Gitar notaları gerçek sesten bir oktav yukarıda yazılır. En kalın tel (boş Mi), porteden iki ek çizgi aşağıda durur. İnce tellerin yüksek notaları ise porteden yukarıya, ek çizgilere taşar.</div></div></section>
+<section class="sec" id="s5"><h2>Nota değerleri</h2><p class="lead">Mavi kısım notanın 4 vuruşlu ölçüde ne kadar sürdüğünü gösterir.</p>
+<div class="card">${val(gl("w",32,28),"Birlik","4 vuruş: 1 - 2 - 3 - 4",4)}${val(gl("h",26,42),"İkilik","2 vuruş: 1 - 2",2)}${val(gl("q",26,42),"Dörtlük","1 vuruş: 1",1)}${val(gl("e",22,42),"Sekizlik","Yarım vuruş",.5)}${val(gl("p",8,42),"İki sekizlik","Birlikte 1 vuruş: 1 ve",1)}
+<div class="note">4/4’lük ölçüde toplam 4 vuruş vardır. Bir ikilik ve iki dörtlük ölçüyü doldurur.</div></div></section>
+<div style="text-align:center;margin-top:28px"><button class="next" onclick="go('fret')">Sorulara başla</button></div>`}
+function prog(){
+ const A=[["f","Gitar sapı"],["s","Nota okuma"],["ra","Nota adları"],["rb","Ölçü tamamlama"],["ear","Kulak eğitimi"],["mic","Gitarla çalma"]];
+ const lb=k=>{if(k.startsWith("ear"))return "Kulak · "+NM(+k.slice(3)%12);
+ if(k.startsWith("mic"))return "Gitarda çal · "+NM(+k.slice(3)%12);
+ if(k.startsWith("rb"))return "Ölçü tamamlama · "+(+k.split("h")[1]+1)+". boşluk";
+ const m=k.startsWith("ra")?"ra":k[0],r=k.slice(m.length);
+  if(m=="f"){const[a,b]=r.split("-").map(Number);return `${6-a}. tel ${b}. perde: ${NM((OPEN[a]+b)%12)}`}
+  if(m=="s"){const pc=(PCS[parseInt(r)%7]+(r.endsWith("u")?1:r.endsWith("d")?-1:0)+12)%12;return `Portede ${NM(pc)}`}
+  return `Ritim: ${NAME[+r]}`};
+ const w=Object.entries(S.w).filter(([k,v])=>v>1.3).sort((a,b)=>b[1]-a[1]).slice(0,12);
+ const lv=(u,t,d)=>`<p>${unl(u)?"✓":"Kilitli ·"} <b>${t}</b><br><span class="mut">${unl(u)?d:left(u)+" doğru cevap sonra açılır"}</span></p>`;
+ V.innerHTML=`<h2 style="margin-top:4px">Gelişimin</h2>${week()}<div class="card">${A.map(([m,t])=>{const[c,n]=S.st[m]||[0,0],p=n?Math.round(c/n*100):0;return `<h3>${t}: %${p} <span class="mut">(${c}/${n})</span></h3><div class="bar"><b style="width:${p}%"></b></div>`}).join("")}</div>
+<div class="card"><h3>Daha çok çalışman gerekenler</h3>${w.length?`<ul>${w.map(([k])=>`<li><button class="retry" onclick="retry(this.dataset.key)" data-key="${k}">${lb(k)} →</button></li>`).join("")}</ul><p class="mut">Bir soruya dokunarak tekrar çöz.</p>`:`<p class="mut">Belirgin bir zayıf nokta yok. Birkaç soru çözünce burada görünür.</p>`}</div>
+<div class="card"><h3>Seviyeler</h3><p>✓ <b>Doğal notalar</b><br><span class="mut">Birlik, ikilik, dörtlük</span></p>${lv("acc","Diyez ♯ ve bemol ♭","Sap ve porte sorularında. Perde/Nota sekmesinden açıp kapatırsın.")}${lv("e8","Sekizlik notalar","Ritim sekmesinden açıp kapatırsın.")}${S.all?"":`<button class="next" onclick="S.all=true;S.n.acc=1;S.n.e8=1;save();go('prog')">Hepsini şimdi aç</button>`}</div>
+<div class="card" id="rs"><h3>Sıfırla</h3><p class="mut">Tüm ilerlemeni, istatistiklerini, serini ve açılan seviyeleri siler. Ses ve renk ayarların kalır.</p><button class="next" style="background:var(--bad)" onclick="rsAsk()">İlerlemeyi sıfırla</button></div>`}
+function rsAsk(){document.getElementById("rs").innerHTML=`<h3>Emin misin?</h3><p class="mut">Bu işlem geri alınamaz.</p><button class="next" style="background:var(--bad)" onclick="rsDo()">Evet, sıfırla</button> <button class="play" style="display:inline-block" onclick="go('prog')">Vazgeç</button>`}
+function rsDo(){S.history={};S.w={};S.st={};S.day={d:"",n:0};S.streak=0;S.last="";S.n={};S.msg="";S.acc=false;S.e8=false;S.all=false;save();updGoal();go("prog")}
+function go(t,r=null){stopAll();review=r;clearTimeout(tm);tab=t;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==(studio.includes(t)?"mic":t)));({learn,fret:qFret,staff:qStaff,rhy:qRhy,prog,mic,ear,chords,metro})[t]();if(studio.includes(t))studioTabs();window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
+const studio=["mic","ear","chords","metro"],el=id=>document.getElementById(id)
+let review=null,stream,frame,timer,epoch=0,beatTimer,flipTimer
+function stopAll(){
+ epoch++;cancelAnimationFrame(frame);clearInterval(timer);clearTimeout(beatTimer);clearTimeout(flipTimer)
+ stream?.getTracks().forEach(t=>t.stop());stream=null
+}
+window.addEventListener("pagehide",stopAll)
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&studio.includes(tab))go(tab,review);else updGoal()})
+setInterval(updGoal,30000)
+function studioTabs(){
+ V.insertAdjacentHTML("afterbegin",`<div class="tabs">${studio.map((k,i)=>`<button class="${k==tab?'on':''}" onclick="go('${k}')">${["Gitarla çal","Kulak","Akorlar","Metronom"][i]}</button>`).join("")}</div>`)
+}
+function audio(){
+ AC=AC||new(window.AudioContext||window.webkitAudioContext)()
+ if(AC.state!=="running")AC.resume()
+}
+function week(){
+ let days=Array.from({length:7},(_,i)=>{let d=new Date();d.setDate(d.getDate()+i-6)
+ const [c,n]=S.history?.[iso(d)]||[S.day.d===iso(d)?S.day.n:0,S.day.d===iso(d)?S.day.n:0]
+ return [d.toLocaleDateString("tr",{weekday:"short"}),c,n]})
+ let top=Math.max(1,...days.map(a=>a[2]))
+ return `<div class="card"><h3>Son 7 gün</h3><p class="mut">Doğru / toplam · <span style="color:var(--ok)">Doğru</span> · <span style="color:var(--bad)">Yanlış</span></p><div class="week">${days.map(([d,c,n])=>`<div>${c}/${n}<i><em style="height:${100*(n-c)/top}%"></em><b style="height:${100*c/top}%"></b></i>${d}</div>`).join("")}</div><small class="mut">Günlük ayrıntılar bu sürümden itibaren kaydedilir.</small></div>`
+}
+function retry(k){
+ let mode=k.match(/^(mic|ear|ra|rb|f|s)/)[0],key=k.slice(mode.length)
+ const old=[S.acc,S.e8]
+ if(mode=="s"&&!key.endsWith("n")||mode=="f"&&PC[(OPEN[+key[0]]+ +key.slice(2))%12]===undefined)S.acc=true
+ if(mode.startsWith("r")&&key.includes("0.5"))S.e8=true
+ go(({f:"fret",s:"staff",ra:"rhy",rb:"rhy"})[mode]||mode,{mode,key})
+ ;[S.acc,S.e8]=old
+}
+function ear(){
+ let key=pick("ear",PCS.map(x=>String(60+x))),m=+key
+ ask({mode:"ear",key,vis:'<div class="hero center">♪</div>',q:"Hangi notayı duydun?",extra:`<button class="play" onclick="listen(${m})">▷ Dinle / tekrarla</button><p class="mut center">İpucu için referans sesi dinle.</p><button class="play" onclick="listen(60)">Do sesi</button>`,opts:N.map(n=>({label:n[0],sub:n[1]})),correct:PC[m%12],ans:NL(m%12),info:NL(m%12)})
+ V.querySelector(".ctl")?.remove()
+}
+function listen(m){const prev=S.snd;S.snd=true;try{pluck(m)}finally{S.snd=prev}}
+function pitch(data,sr){
+ let power=0;for(let x of data)power+=x*x
+ if(power/data.length<0.000025)return null
+ const max=Math.ceil(sr/72),count=data.length-max-1
+ if(count<300)return null
+ let sum=0,found=0,prev=1
+ for(let lag=1;lag<=max;lag++){
+ let diff=0;for(let i=0;i<count;i+=2){let delta=data[i]-data[i+lag];diff+=delta*delta}
+ sum+=diff;let score=sum?diff*lag/sum:1
+ if(found&&score>prev)return sr/(lag-1)
+ if(lag>sr/700&&score<.14)found=1
+ prev=score
+ }
+ return null
+}
+function mic(){
+ const notes=S.fretted?Array.from({length:30},(_,i)=>40+i).filter(n=>PC[n%12]!=null):OPEN
+ const key=pick("mic",notes.map(String)),m=+key,si=OPEN.filter(x=>x<=m).length-1,fret=m-OPEN[si]
+ V.innerHTML=`<div class="card center"><div class="pads"><button class="${!S.fretted?'on':''}" onclick="S.fretted=false;save();go('mic')">Boş teller</button><button class="${S.fretted?'on':''}" onclick="S.fretted=true;save();go('mic')">İlk 5 perde</button></div><h2>Tek tel çalışması</h2><p class="mut">Standart akort · A4 = 440 Hz</p><div class="hero">${NM(m%12)}${Math.floor(m/12)-1}</div><p>${6-si}. tel · ${fret?fret+". perde":"Boş tel"}. Diğer telleri sustur.</p><button class="play" onclick="listen(${m})">▷ Hedefi dinle</button><hr style="border:1px solid var(--line);margin:18px"><div id="signal" aria-live="polite">Mikrofon kapalı</div><div id="reading" class="hero">—</div><button class="next" id="startMic">Mikrofonu aç</button><p class="mut">Tek ses algılanır. Ses yalnızca cihazında işlenir. Kararlı ilk nota puanlanır.</p></div>`
+ el("startMic").onclick=async()=>{
+ const token=epoch,button=el("startMic"),signal=el("signal")
+ if(stream){go("mic",review);return}
+ if(!navigator.mediaDevices?.getUserMedia){signal.textContent="Mikrofon için uygulamayı HTTPS üzerinden aç.";return}
+ button.disabled=true;signal.textContent="Mikrofon izni bekleniyor…"
+ try{
+ audio()
+ let input=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})
+ if(token!==epoch){input.getTracks().forEach(t=>t.stop());return}
+ stream=input;const src=AC.createMediaStreamSource(stream),an=AC.createAnalyser()
+ an.fftSize=AC.sampleRate>55000?8192:4096;src.connect(an)
+ button.disabled=false;button.textContent="Durdur";signal.textContent="Dinliyorum…"
+ V.querySelector(".play").disabled=true
+ const data=new Float32Array(an.fftSize)
+ let last=0,hits=0,prev=0
+ function poll(now){
+ if(token!==epoch)return
+ if(now-last>75){
+ last=now;an.getFloatTimeDomainData(data)
+ const f=pitch(data,AC.sampleRate)
+ if(f){
+ const value=69+12*Math.log2(f/440),note=Math.round(value),cents=Math.round((value-note)*100)
+ el("reading").textContent=NM(note%12)+(Math.floor(note/12)-1)
+ signal.textContent=f.toFixed(1)+" Hz · "+(cents>0?"+":"")+cents+" cent"
+ hits=prev===note?hits+1:1;prev=note
+ if(hits>=4){
+ let ok=note===m;stopAll();grade("mic",key,ok)
+ signal.textContent=(ok?"Doğru! ":"Tekrar dene. ")+signal.textContent
+ button.textContent=review?"Yanlışlara dön":"Sonraki tel";button.onclick=()=>go(review?"prog":"mic");return
+ }
+ }else hits=0
+ }
+ frame=requestAnimationFrame(poll)
+ }
+ frame=requestAnimationFrame(poll)
+ }catch(e){if(token!==epoch)return;stopAll();button.disabled=false;signal.textContent="Mikrofon açılamadı. Tarayıcının mikrofon iznini ve giriş aygıtını kontrol et."}
+ }
+}
+const shapes={Em:["022000","023000"],Am:["x02210","002310"],C:["x32010","032010"],G:["320003","210003"],D:["xx0232","000132"],A:["x02220","001230"],E:["022100","023100"],Dm:["xx0231","000231"]}
+function diagram(name){
+ let [frets,fingers]=shapes[name],svg='<svg class="chord" viewBox="0 0 244 210" role="img" aria-label="'+name+' '+frets+'">'
+ for(let i=0;i<5;i++)svg+=`<path d="M32 ${36+36*i}h180" stroke="currentColor" stroke-width="${i?1:5}"/>`
+ ;[...frets].forEach((f,i)=>{
+ let x=32+i*36,y=18+36*f
+ svg+=`<path d="M${x} 36v144" stroke="currentColor" stroke-width="${2-i*.25}"/><text x="${x}" y="202" fill="currentColor" text-anchor="middle">${6-i}</text>`
+ svg+=+f?`<circle cx="${x}" cy="${y}" r="14" fill="#b98aff"/><text x="${x}" y="${y+5}" text-anchor="middle" fill="#160727" font-weight="bold">${fingers[i]}</text>`:`<text x="${x}" y="24" text-anchor="middle" fill="currentColor">${f=="x"?"×":"○"}</text>`
+ })
+ return svg+"</svg>"
+}
+let chord="Em",other="Am"
+const options=c=>Object.keys(shapes).map(k=>`<option ${c===k?"selected":""}>${k}</option>`).join("")
+function strum(c){[...shapes[c][0]].forEach((f,i)=>{let token=epoch;if(f!="x")setTimeout(()=>{if(token===epoch)listen(OPEN[i]+ +f)},i*45)})}
+function chords(){
+ V.innerHTML=`<div class="card center"><div class="pads">${Object.keys(shapes).map(k=>`<button class="${k==chord?"on":""}" onclick="chord='${k}';if(chord===other)other=chord==='Em'?'Am':'Em';go('chords')">${k}</button>`).join("")}</div><h2 id="current">${chord}</h2><div id="grid">${diagram(chord)}</div><p class="mut">× Çalma · ○ Boş tel · Solda kalın Mi<br>1 İşaret · 2 Orta · 3 Yüzük · 4 Serçe</p><button class="play" onclick="strum(el('current').textContent)">▷ Akoru dinle</button></div><div class="card center"><h3>Akor geçişi</h3>Her 4 vuruşta ${chord} ↔ <select aria-label="İkinci akor" onchange="other=this.value;go('chords')">${options(other)}</select><p class="mut">Tempo metronomla ortak. Her vuruşta aşağı vur.</p>${tempoUI(4)}</div>`
+}
+function tempoUI(n){return `<div class="hero"><span id="speed">${S.bpm||80}</span> <small>BPM</small></div><input type="range" aria-label="Tempo" min="40" max="200" value="${S.bpm||80}" oninput="S.bpm=+this.value;el('speed').textContent=this.value;save()"><div class="pulse">${'<b></b>'.repeat(n)}</div><button class="next" id="run" onclick="runBeat(${n})">Başlat</button>`}
+function metro(){
+ V.innerHTML=`<div class="card center"><h2>Metronom</h2><div class="pads">${[2,3,4].map(n=>`<button class="${n===(S.meter||4)?"on":""}" onclick="S.meter=${n};save();go('metro')">${n}/4</button>`).join("")}</div>${tempoUI(S.meter||4)}</div><div class="card center"><h3>Ritim çalışması</h3><p class="mut">Her sayıda aşağı, “ve”de yukarı vur. Çizgide elin hareket etsin ama tele değmesin.</p><div class="pads">${["Dörtlük","Sekizlik","Karışık"].map((v,i)=>`<button class="${(S.pattern||0)==i?'on':''}" onclick="S.pattern=${i};save();go('metro')">${v}</button>`).join("")}</div><div style="display:flex;justify-content:space-around">${Array.from({length:S.meter||4},(_,i)=>`<div class="stroke">${i+1} ve<br><strong style="font-size:23px">${S.pattern===2?["↓ –","↓ ↑","– ↑","↓ ↑"][i]:S.pattern?"↓ ↑":"↓ –"}</strong></div>`).join("")}</div></div>`
+}
+function runBeat(n){
+ if(timer){go(tab);return}
+ if(tab==="chords"&&other===chord){el("run").textContent="Farklı bir akor seç";return}
+ audio();el("run").textContent="Durdur"
+ let t=AC.currentTime+.06,count=0
+ function tick(){
+ if(t<AC.currentTime-.15)t=AC.currentTime+.04
+ if(t>AC.currentTime+.11)return
+ const beat=count%n,c=Math.floor(count/n)%2?other:chord
+ click(t,beat?760:1250)
+ beatTimer=setTimeout(()=>{
+ document.querySelectorAll(".pulse b").forEach((b,i)=>b.classList.toggle("lit",i===beat))
+ document.querySelectorAll(".stroke").forEach((b,i)=>b.style.color=i===beat?"var(--brand)":"var(--mut)")
+ if(tab==="chords"&&!beat){el("current").textContent=c;el("grid").innerHTML=diagram(c)}
+ },Math.max(0,(t-AC.currentTime)*1000))
+ count++;t+=60/(S.bpm||80)
+ }
+ timer=setInterval(tick,25);tick()
+}
+
+updGoal();go("learn");
+</script>
+</body>
+</html>
