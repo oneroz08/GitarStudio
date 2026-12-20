@@ -120,7 +120,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}button{touch-ac
 .topicTag{text-align:center;font-weight:750;color:var(--brand);font-size:14px;margin-bottom:6px}
 .chordHints{display:flex;gap:4px;margin:10px 0}
 .chordHints button{flex:1;border:none;border-radius:9px;padding:12px 0;font-weight:bold}
-.topics~.card .chord{max-width:208px}
+.fold10~.card .chord{max-width:208px}
 @media(max-width:360px){.topicGrid label{font-size:12px;padding:4px;gap:4px}.topicHead strong{font-size:13px}}
 @media(min-width:560px){.topicGrid{grid-template-columns:repeat(3,1fr)}}
 .chordCard{scroll-margin-top:88px}
@@ -168,12 +168,38 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}button{touch-ac
 .pulse9.active{color:#211622;background:#ffd38e}
 #meters9 .card p{font-size:15px;line-height:1.45}
 #meters9{scroll-margin-top:88px}
+
+.fold10{background:var(--card);border:1px solid var(--line);border-radius:13px;margin:0 0 10px}
+.fold10 summary{display:flex;align-items:center;gap:8px;padding:9px 12px;min-height:44px;cursor:pointer;font-size:14px;list-style:none}
+.fold10 summary::-webkit-details-marker{display:none}
+.fold10 summary:after{content:"";border:solid var(--brand);border-width:0 2px 2px 0;width:7px;height:7px;transform:rotate(45deg);margin:0 3px 4px;flex:none}
+.fold10[open] summary:after{transform:rotate(225deg);margin-bottom:-3px}
+.fold10 summary small{margin-left:auto;color:var(--mut);font-size:12px;text-align:right}
+.fold10[open] summary{border-bottom:1px solid var(--line)}
+.fold10>.ctl{margin:0;padding:10px 12px;gap:10px 16px}
+.fold10 .topics{border:none;margin:0;border-radius:13px}
+.fold10 .topicHead{justify-content:space-between}
+.fold10>.ctl label{display:flex;align-items:center;min-height:34px;gap:5px}
+#bottom10{position:fixed;bottom:0;left:0;right:0;z-index:8;background:var(--card)}
+#bottom10 nav{position:static}
+#actions10:not([hidden]){display:flex;align-items:center;gap:8px;max-width:560px;margin:auto;padding:8px 14px;border-top:1px solid var(--line)}
+#actions10[hidden]{display:none}
+.answer10{flex:1;min-width:0;font-size:16px;line-height:1.3}
+.answer10 small{display:block;color:var(--mut);font-size:12px}
+.answer10 b{color:var(--ok)}
+#actions10 button{margin:0;min-height:44px;padding:9px 14px;font-size:15px;touch-action:manipulation}
+.again10{background:none;color:var(--brand);font-weight:700;border:1px solid var(--brand);border-radius:12px}
+body{padding-bottom:calc(var(--bottom10,160px + env(safe-area-inset-bottom,0px)) + 12px)}
+html{scroll-padding-bottom:calc(var(--bottom10,160px) + 12px)}
+.fb:empty{display:none}
+@media(max-width:380px){#actions10:not([hidden]){padding:7px 8px;gap:5px}#actions10 button{font-size:13px;padding:7px 9px}.fold10 summary small{font-size:11px}}
+@media(max-height:480px){#bottom10 nav .ic{display:none}#bottom10 nav button{min-height:32px}}
 </style>
 </head>
 <body>
 <header><h1><img src="icon-192.png?v=3" width="39" height="39" alt="">Gitar <br>Çalışma Odası</h1><div id="goal"></div></header>
 <main id="v"></main>
-<nav></nav>
+<footer id="bottom10"><div id="actions10" hidden></div><nav></nav></footer>
 <script>
 const paths={
 learn:'M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21',
@@ -208,21 +234,57 @@ function grade(mode,key,ok){const day=(S.history??={})[today()]??=(S.day.d===tod
  for(const u of ["acc","e8"])if(!S.n[u]&&unl(u)){S.n[u]=1;S[u]=true;S.msg=u=="acc"?" Yeni seviye: diyez ♯ ve bemol ♭ açıldı! Porte sorularında artık ara sesler de gelecek. İstersen kapatabilirsin.":" Yeni seviye: sekizlik notalar açıldı! İki sekizlik birlikte 1 vuruş eder."}
  if(ok){const t=today();if(S.day.d!=t)S.day={d:t,n:0};S.day.n++;if(S.last!=t){const y=new Date();y.setDate(y.getDate()-1);S.streak=S.last==iso(y)?(S.streak||0)+1:1;S.last=t}}
  save();updGoal()}
-const ctl=f=>tab==="rhy"?`<div class="ctl">${tg("e8","Sekizlikler")}</div>`+bn():`<div class="ctl"><label><input type="checkbox" ${S.color?"checked":""} onchange="S.color=this.checked;save();go(tab)"> Renk ipucu</label>${f?`<label>Perde <select onchange="S.fr=+this.value;save();go(tab)">${[4,7,12].map(v=>`<option value="${v}" ${S.fr==v?"selected":""}>0–${v}</option>`).join("")}</select></label>`:""}<label><input type="checkbox" ${S.snd!==false?"checked":""} onchange="S.snd=this.checked;save()"> Yanıt sesi</label>${tab=="rhy"?tg("e8","Sekizlikler"):tg("acc","♯ ♭ notalar")}${tab=="staff"?`<div class="staffRange"><label><input type="checkbox" ${S.lo!==false?"checked":""} onchange="S.lo=this.checked;save();go(tab)"> Alt notalar</label><label><input type="checkbox" ${S.hi!==false?"checked":""} onchange="S.hi=this.checked;save();go(tab)"> Üst notalar</label></div>`:""}</div>`+bn();
+const ctl=f=>tab==="rhy"?`<div class="ctl">${tg("e8","Sekizlikler")}</div>`:`<div class="ctl"><label><input type="checkbox" ${S.color?"checked":""} onchange="S.color=this.checked;save();go(tab)"> Renk ipucu</label>${f?`<label>Perde <select onchange="S.fr=+this.value;save();go(tab)">${[4,7,12].map(v=>`<option value="${v}" ${S.fr==v?"selected":""}>0–${v}</option>`).join("")}</select></label>`:""}<label><input type="checkbox" ${S.snd!==false?"checked":""} onchange="S.snd=this.checked;save()"> Yanıt sesi</label>${tab=="rhy"?tg("e8","Sekizlikler"):tg("acc","♯ ♭ notalar")}${tab=="staff"?`<div class="staffRange"><label><input type="checkbox" ${S.lo!==false?"checked":""} onchange="S.lo=this.checked;save();go(tab)"> Alt notalar</label><label><input type="checkbox" ${S.hi!==false?"checked":""} onchange="S.hi=this.checked;save();go(tab)"> Üst notalar</label></div>`:""}</div>`;
 const NM=pc=>PC[pc]!==undefined?N[PC[pc]][0]:N[PC[pc-1]][0]+"♯",NL=pc=>PC[pc]!==undefined?`${N[PC[pc]][0]} (${N[PC[pc]][1]})`:`${N[PC[pc-1]][0]}♯ / ${N[PC[pc+1]][0]}♭`,ci=pc=>S.acc?pc:PC[pc];
 const noteOpts=()=>S.acc?[...Array(12).keys()].map(pc=>PC[pc]!==undefined?{label:N[PC[pc]][0],sub:N[PC[pc]][1],color:N[PC[pc]][2],dark:pc==4}:{label:NM(pc),sub:N[PC[pc+1]][0]+"♭",color:"#5b6b82"}):N.map((n,i)=>({label:n[0],sub:n[1],color:n[2],dark:i==2}));
+function savePanel(panel,key){
+ if(!panel.isConnected||S.panels?.[key]===panel.open)return
+ ;(S.panels??={})[key]=panel.open
+ save()
+}
+function foldControls(key,title,summary,body,force=false){
+ const opened=force||S.panels?.[key]===true
+ return `<details class="fold10" ${opened?"open":""} ontoggle="savePanel(this,'${key}')"><summary><b>${title}</b><small>${summary}</small></summary>${body}</details>`+bn()
+}
+function options10(o){
+ if(o.fr){
+ const a=selectedTopics()
+ return foldControls("fret","Çalışma konuları",a.length===1?topicNames[a[0]]:a.length+" konu",topicPanel(),!a.length)
+ }
+ if(o.mode==="s"){
+ const range=[S.lo!==false?"Alt":"", "Porte", S.hi!==false?"Üst":""].filter(Boolean).join(" · ")
+ return foldControls("staff","Porte ayarları",range,ctl(false))
+ }
+ if(o.mode==="ra"||o.mode==="rb")return foldControls("rhy","Ritim ayarları",S.e8?"Sekizlikler açık":"Sekizlikler kapalı",ctl(false))
+ return bn()
+}
+const dock10=document.getElementById("actions10")
+function clearDock(){
+ dock10.hidden=true
+ dock10.innerHTML=""
+}
+function showDock(answer,retryMic=false){
+ const title=review?"Yanlışlara dön":tab==="mic"?"Sonraki nota":"Sonraki →"
+ dock10.innerHTML=`<div class="answer10" role="status"><small>${retryMic?"Hedef nota":"Doğru cevap"}</small><b>${answer}</b></div>${retryMic?'<button class="again10" onclick="clearDock();el(\'startMic\').click()">Tekrar dene</button>':""}<button class="next" onclick="go(review?'prog':tab)">${title}</button>`
+ dock10.hidden=false
+}
+if(window.ResizeObserver){
+ const footer10=document.getElementById("bottom10")
+ new ResizeObserver(()=>document.documentElement.style.setProperty("--bottom10",footer10.offsetHeight+"px")).observe(footer10)
+}
+
 function ask(o){
  locked=false;
- V.innerHTML=(review?'<button class="play" onclick="go(\'prog\')">← Yanlışlara dön</button>':o.fr?topicPanel():o.mode==="rm"?bn():ctl(o.fr))+`<div class="card"><div id="vis">${o.vis}</div><p class="q">${o.q}</p>${o.m!=null?`<button class="play" onclick="listen(${o.m})">▷ Notayı dinle</button>`:""}${o.extra||""}</div><div class="opts${tab==="rhy"?" rhOptions":""}">${o.opts.map((p,i)=>`<button class="opt" data-i="${i}" style="${S.color&&p.color?`background:${p.color};color:${p.dark?"#222":"#fff"};border-color:transparent`:""}">${p.label}<small>${p.sub||""}</small></button>`).join("")}</div><div id="fb" class="fb"></div>`;
+ V.innerHTML=(review?'<button class="play" onclick="go(\'prog\')">← Yanlışlara dön</button>':options10(o))+`<div class="card"><div id="vis">${o.vis}</div><p class="q">${o.q}</p>${o.m!=null?`<button class="play" onclick="listen(${o.m})">▷ Notayı dinle</button>`:""}${o.extra||""}</div><div class="opts${tab==="rhy"?" rhOptions":""}">${o.opts.map((p,i)=>`<button class="opt" data-i="${i}" style="${S.color&&p.color?`background:${p.color};color:${p.dark?"#222":"#fff"};border-color:transparent`:""}">${p.label}<small>${p.sub||""}</small></button>`).join("")}</div><div id="fb" class="fb"></div>`;
  const bs=[...V.querySelectorAll(".opt")];
  bs.forEach(b=>b.onclick=()=>{if(locked)return;locked=true;const i=+b.dataset.i,ok=i==o.correct||(o.mode=="rb"&&[2,3].includes(o.correct)&&[2,3].includes(i));
   b.classList.add(ok?"ok":"bad");bs[o.correct].classList.add("ok");if(o.mode=="rb"&&o.correct>=2&&bs[3]){bs[2].classList.add("ok");bs[3].classList.add("ok")}
   if(o.reveal)document.getElementById("vis").innerHTML=o.mode=="rb"&&ok&&i!==o.correct?o.alternate:o.reveal;
   {const guide=V.querySelector(".guide");if(guide)guide.open=false}if(o.m!=null)pluck(o.m);if(o.mode==="ch"&&S.snd!==false)strum(o.key);
-  grade(o.mode,o.key,ok);
+  grade(o.mode,o.key,ok);if(!ok)showDock(o.ans);
   const fb=document.getElementById("fb");fb.className="fb "+(ok?"ok":"bad");if(o.mode==="rm"){quietCount();const btn=el("listen9");if(btn)btn.disabled=ok}if(o.mode==="ra"||o.mode==="rb")return rhythmFeedback(o,i,ok);
-  fb.innerHTML=(ok?"Doğru! ":"Cevap: "+o.ans+". ")+o.info+(ok?"":`<br><button class="next">Sonraki</button>`);
-  if(ok)tm=setTimeout(()=>go(review?"prog":tab),1500);else fb.querySelector(".next").onclick=()=>go(review?"prog":tab)})}
+  fb.innerHTML=(ok?"Doğru! ":"Cevap: "+o.ans+". ")+o.info;
+  if(ok)tm=setTimeout(()=>go(review?"prog":tab),1500)})}
 /* Gitar sapı */
 function swatch(pc){
  return S.color?(PC[pc]===undefined?"#5b6b82":N[PC[pc]][2]):"#423853"
@@ -270,11 +332,11 @@ function changeTopics(id,enabled){
 }
 function topicPanel(){
  const active=selectedTopics()
- return `<section class="topics"><div class="topicHead"><strong>Ne çalışalım?</strong><button onclick="changeTopics('all')">Tümünü seç</button><button onclick="changeTopics('clear')">Temizle</button></div>
+ return `<section class="topics"><div class="topicHead"><button onclick="changeTopics('all')">Tümünü seç</button><button onclick="changeTopics('clear')">Temizle</button></div>
  <div class="topicGrid">${topicIds.map(k=>`<label class="${active.includes(k)?"chosen":""}"><input type="checkbox" ${active.includes(k)?"checked":""} onchange="changeTopics('${k}',this.checked)">${topicNames[k]}</label>`).join("")}</div>
  <div class="ctl">${active.some(t=>["natural","sharp","flat"].includes(t))?`<label>Perde <select onchange="S.fr=+this.value;save();go('fret')">${[4,7,12].map(n=>`<option value="${n}" ${S.fr===n?"selected":""}>1–${n}</option>`).join("")}</select></label>`:""}
  ${active.some(t=>!["minor","major"].includes(t))?`<label><input type="checkbox" ${S.color?"checked":""} onchange="S.color=this.checked;save();go('fret')"> Renk ipucu</label>`:""}
- ${active.length?`<label><input type="checkbox" ${S.snd!==false?"checked":""} onchange="S.snd=this.checked;save()"> Yanıt sesi</label>`:""}</div></section>`+bn()
+ ${active.length?`<label><input type="checkbox" ${S.snd!==false?"checked":""} onchange="S.snd=this.checked;save()"> Yanıt sesi</label>`:""}</div></section>`
 }
 function nextTopic(active){
  if(!topicQueue.length||topicQueue.some(k=>!active.includes(k))){
@@ -306,7 +368,7 @@ function chordQuiz(topic){
 }
 function qFret(){
  const active=selectedTopics()
- if(!active.length&&!review){V.innerHTML=topicPanel()+'<div class="card center">Başlamak için bir veya birkaç konu seç. Seçtiğin konular karışık sırayla gelir.</div>';return}
+ if(!active.length&&!review){V.innerHTML=options10({fr:true})+'<div class="card center">Başlamak için bir veya birkaç konu seç. Seçtiğin konular karışık sırayla gelir.</div>';return}
  if(!review&&!Array.isArray(S.topics)){S.topics=active;save()}
  const topic=review?(review.mode==="ch"?(review.key.endsWith("m")?"minor":"major"):review.key.endsWith("b")?"flat":review.key.endsWith("-0")?"open":PC[(OPEN[+review.key[0]]+Number(review.key.slice(2)))%12]===undefined?"sharp":"natural"):nextTopic(active)
  currentTopic=topic
@@ -672,8 +734,7 @@ function rhythmFeedback(o,i,ok){
  const p=el("countPlay"),d=el("countExplain")
  if(p)p.textContent=o.mode==="rb"?"▷ Tam ölçüyü dinle":"▷ Tekrar dinle"
  if(d)d.textContent=o.mode==="rb"?"Artık ölçü tamamlandı. Dinleyerek kontrol et.":"Süreyi alttaki örneklerle karşılaştır."
- const fb=el("fb");fb.innerHTML=`<b>${ok?"Doğru!":"Cevap · "+o.ans}</b><p>${o.info}</p><button class="next" onclick="go(review?'prog':'rhy')">${review?"Gelişime dön":"Sonraki soru →"}</button>`
- fb.scrollIntoView?.({block:"nearest"})
+ const fb=el("fb");fb.innerHTML=`<b>${ok?"Doğru!":"Cevap · "+o.ans}</b><p>${o.info}</p>`
  if(ok)tm=setTimeout(()=>go(review?"prog":"rhy"),1500)
 }
 /* Öğren */
@@ -796,7 +857,7 @@ function prog(){
 <div class="card" id="rs"><h3>Sıfırla</h3><p class="mut">Tüm ilerlemeni, istatistiklerini, serini ve açılan seviyeleri siler. Ses ve renk ayarların kalır.</p><button class="next" style="background:var(--bad)" onclick="rsAsk()">İlerlemeyi sıfırla</button></div>`}
 function rsAsk(){document.getElementById("rs").innerHTML=`<h3>Emin misin?</h3><p class="mut">Bu işlem geri alınamaz.</p><button class="next" style="background:var(--bad)" onclick="rsDo()">Evet, sıfırla</button> <button class="play" style="display:inline-block" onclick="go('prog')">Vazgeç</button>`}
 function rsDo(){S.history={};S.w={};S.st={};S.day={d:"",n:0};S.streak=0;S.last="";S.n={};S.msg="";S.acc=false;S.topics=["open","natural"];topicQueue=[];S.e8=false;S.all=false;save();updGoal();go("prog")}
-function go(t,r=null){stopAll();review=r;clearTimeout(tm);tab=t;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==(studio.includes(t)?"mic":t)));({learn,fret:qFret,staff:qStaff,rhy:qRhy,prog,mic,ear,chords,metro})[t]();if(studio.includes(t))studioTabs();window.scrollTo(0,0)}
+function go(t,r=null){clearDock();stopAll();review=r;clearTimeout(tm);tab=t;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==(studio.includes(t)?"mic":t)));({learn,fret:qFret,staff:qStaff,rhy:qRhy,prog,mic,ear,chords,metro})[t]();if(studio.includes(t))studioTabs();window.scrollTo(0,0)}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
 const studio=["mic","ear","chords","metro"],el=id=>document.getElementById(id)
 let review=null,stream,frame,timer,epoch=0,beatTimer,flipTimer
@@ -837,7 +898,7 @@ function retry(k){
 function ear(){
  let key=pick("ear",PCS.map(x=>String(60+x))),m=+key
  ask({mode:"ear",key,vis:'<div class="hero center">♪</div>',q:"Hangi notayı duydun?",extra:`<button class="play" onclick="listen(${m})">▷ Dinle / tekrarla</button>${earHelp(m)}`,opts:N.map(n=>({label:n[0],sub:n[1]})),correct:PC[m%12],ans:NL(m%12),info:NL(m%12)})
- V.querySelector(".ctl")?.remove()
+
 }
 function listen(m,layer=false){if(!layer)strumId++;const prev=S.snd;S.snd=true;try{pluck(m,layer)}finally{S.snd=prev}}
 function pitch(data,sr){
@@ -859,7 +920,7 @@ function mic(){
  const notes=S.fretted?Array.from({length:30},(_,i)=>40+i).filter(n=>PC[n%12]!=null):OPEN
  const key=pick("mic",notes.map(String)),m=+key,si=OPEN.filter(x=>x<=m).length-1,fret=m-OPEN[si]
  V.innerHTML=`<div class="card center"><div class="pads"><button class="${!S.fretted?'on':''}" onclick="S.fretted=false;save();go('mic')">Boş teller</button><button class="${S.fretted?'on':''}" onclick="S.fretted=true;save();go('mic')">İlk 5 perde</button></div><h2>Tek tel çalışması</h2><p class="mut">Standart akort · A4 = 440 Hz</p><div class="hero">${NM(m%12)}${Math.floor(m/12)-1}</div><p>${6-si}. tel · ${fret?fret+". perde":"Boş tel"}. Diğer telleri sustur.</p><button class="play" onclick="listen(${m})">▷ Hedefi dinle</button>${micHelp(si,fret)}<hr style="border:1px solid var(--line);margin:18px"><div id="signal" aria-live="polite">Mikrofon kapalı</div><div id="reading" class="hero">—</div><button class="next" id="startMic">Mikrofonu aç</button><p class="mut">Tek ses algılanır. Ses yalnızca cihazında işlenir. Kararlı ilk nota puanlanır.</p></div>`
- el("startMic").onclick=async()=>{
+ el("startMic").onclick=async()=>{clearDock();
  const token=epoch,button=el("startMic"),signal=el("signal")
  if(stream){stopAll();button.textContent="Mikrofonu aç";signal.textContent="Mikrofon kapalı";el("reading").textContent="—";V.querySelector(".play").disabled=false;return}
  if(!navigator.mediaDevices?.getUserMedia){signal.textContent="Mikrofon için uygulamayı HTTPS üzerinden aç.";return}
@@ -888,7 +949,7 @@ function mic(){
  let ok=note===m;stopAll();grade("mic",key,ok)
  signal.textContent=(ok?"Doğru! ":"Tekrar dene. ")+signal.textContent
  V.querySelector(".play").disabled=false
- if(!ok){button.textContent="Tekrar dene";return}
+ if(!ok){button.textContent="Tekrar dene";showDock(NM(m%12)+(Math.floor(m/12)-1),true);return}
  button.textContent=review?"Yanlışlara dön":"Sonraki nota";button.onclick=()=>go(review?"prog":"mic");return
  }
  }else hits=0
